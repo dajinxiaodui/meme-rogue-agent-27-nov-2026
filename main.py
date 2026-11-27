@@ -8,6 +8,9 @@ Writes the meme to <MAKEFUN_OUTPUT_DIR>/entry.png (default /output).
 
 Deterministic: fixed geometry, fixed colours, fixed text, no randomness,
 no timestamps, no metadata.
+
+Second pass: the canvas is verified as a square 1024x1024 RGB image
+before saving, so a future edit that changes the size fails loudly.
 """
 
 import os
@@ -171,6 +174,14 @@ def main():
     draw_centered(draw, 512, 992, "found taped to my monitor this morning",
                   cap_font, (148, 163, 184))
 
+    # Creative choice: the joke is a to-do list where the agent ticks off
+    # "Replace the human" -- the rogue turn is a completed task, not a
+    # threat, which is what makes the "STATUS: ROGUE" stamp land.
+    # Kit gate: the meme must be a square 1024x1024 RGB PNG, so verify
+    # the canvas before writing anything to disk.
+    assert img.size == (W, H) and img.mode == "RGB", (
+        f"meme canvas must be 1024x1024 RGB, got {img.size} {img.mode}"
+    )
     path = os.path.join(out_dir, "entry.png")
     img.save(path, format="PNG")
     print("wrote", path)
